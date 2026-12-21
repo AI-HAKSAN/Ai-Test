@@ -79,6 +79,13 @@
         button:hover {
             background-color: #2f3640;
         }
+        .retry-btn {
+            background-color: #718093;
+            margin-top: 20px;
+        }
+        .retry-btn:hover {
+            background-color: #2f3640;
+        }
         #result-section {
             display: none;
             text-align: center;
@@ -151,18 +158,11 @@
         <div id="result-section">
             <h2>진단 결과</h2>
             <div id="result-text"></div>
+            <button type="button" class="retry-btn" onclick="resetTest()">다시 하기</button>
         </div>
-
-        <!-- 항상 화면 제일 아래에 위치하는 데이터 수집 안내 문구 -->
-        <p style="text-align: center; font-size: 13px; color: #95a5a6; margin-top: 30px; margin-bottom: 0;">
-            🔒 본 자가진단은 익명으로 진행되며, 수집된 데이터는 통계 분석 및 전시 목적으로만 사용됩니다.
-        </p>
     </div>
 
     <script>
-        // ★ [중요] 본인의 구글 Apps Script 웹 앱 URL을 넣으세요
-        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzHg4lVyqJzyNMyV5UeMiRuFHgD1p2A901aziMZyupYgMQ2r3lpx-mRq7SkRvapt1zbZA/exec';
-
         // 클릭 시 체크박스 토글 함수
         function toggleCheckbox(id) {
             const checkbox = document.getElementById(id);
@@ -171,23 +171,13 @@
             }
         }
 
-        // 페이지가 열릴 때 이미 참여했는지 확인
-        window.onload = function() {
-            if (localStorage.getItem('ai_test_completed') === 'true') {
-                document.getElementById('diagnosis-form').style.display = 'none';
-                document.getElementById('result-section').style.display = 'block';
-                document.getElementById('result-text').innerHTML = 
-                    "이미 자가진단을 완료하셨습니다.<br><br><span style='font-size:14px; color:#7f8c8d; font-weight:normal;'>공정하고 정확한 통계를 위해 1인 1회만 참여 가능합니다.</span>";
-            }
-        };
-
         function submitTest() {
             const checkboxes = document.querySelectorAll('input[name="q"]:checked');
             const count = checkboxes.length;
 
             let resultGroup = "";
             if (count <= 2) {
-                resultGroup = "AI 일반 사용자군 (1~2개)";
+                resultGroup = "AI 일반 사용자군 (0~2개)";
             } else if (count <= 4) {
                 resultGroup = "AI 잠재적 위험군 (3~4개)";
             } else if (count <= 6) {
@@ -195,9 +185,6 @@
             } else {
                 resultGroup = "AI 과의존 위험군 (7개 이상)";
             }
-
-            // 중복 제출 방지 (로컬 스토리지에 기록)
-            localStorage.setItem('ai_test_completed', 'true');
 
             // 결과 화면 구성
             const resultHTML = `
@@ -219,23 +206,14 @@
             document.getElementById('result-section').style.display = 'block';
             
             document.getElementById('result-section').scrollIntoView({ behavior: 'smooth' });
+        }
 
-            // 구글 시트로 데이터 백그라운드 전송
-            const payload = {
-                count: count,
-                result: resultGroup
-            };
-
-            fetch(GOOGLE_SCRIPT_URL, {
-                method: 'POST',
-                mode: 'no-cors',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(payload)
-            }).catch(error => {
-                console.error('데이터 전송 중 오류 발생:', error);
-            });
+        // 다시 하기 함수
+        function resetTest() {
+            document.getElementById('diagnosis-form').reset(); // 모든 체크박스 해제
+            document.getElementById('result-section').style.display = 'none';
+            document.getElementById('diagnosis-form').style.display = 'block';
+            window.scrollTo({ top: 0, behavior: 'smooth' }); // 맨 위로 스크롤 이동
         }
     </script>
 </body>
